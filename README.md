@@ -24,7 +24,7 @@ Publications/
   RSGB RadCom Plus/
   RSGB RadCom Basics/
   Scatterpoint/
-  _radcom-index/
+  _radio-index/
     index.sqlite          # local index (NOT committed to git)
     update_index.py       # one-shot incremental update
     ocr_pages.py          # incremental OCR / tier-upgrade campaign
@@ -42,8 +42,8 @@ script, and `--db` is `index.sqlite` next to the script. Both can be overridden.
 Python 3.11+ with SQLite FTS5 (standard in Python's bundled SQLite).
 
 ```bash
-python3 -m venv ~/.venvs/radcom-index
-. ~/.venvs/radcom-index/bin/activate
+python3 -m venv ~/.venvs/radio-index
+. ~/.venvs/radio-index/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -87,7 +87,7 @@ then run:
 
 ```bash
 cd /path/to/Publications
-/path/to/venv/bin/python _radcom-index/update_index.py
+/path/to/venv/bin/python _radio-index/update_index.py
 ```
 
 This is incremental and safe to run repeatedly. It:
