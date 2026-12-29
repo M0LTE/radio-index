@@ -87,10 +87,8 @@ new RSGB RadCom editions, use the companion
 current editions and names them in the archive convention
 `RSGB RadCom YYYY MM.pdf`, which `update_index.py` understands directly.
 
-`radcom-getter` targets .NET 9 (`radcom-getter.csproj`). Install a matching .NET
-SDK, or with a newer SDK (tested with .NET 10) clone it and change
-`<TargetFramework>net9.0</TargetFramework>` to `net10.0` in
-`radcom-getter.csproj`.
+`radcom-getter` targets .NET 10 (`<TargetFramework>net10.0</TargetFramework>` in
+`radcom-getter.csproj`); install the .NET 10 SDK.
 
 Point `--output-dir` at the mounted RadCom folder (or a local staging folder).
 The tool checks for existing output files and skips them, so it only downloads
@@ -100,7 +98,6 @@ or pass the edition names explicitly:
 ```bash
 git clone https://github.com/M0LTE/radcom-getter.git
 cd radcom-getter
-# If using a newer .NET SDK: change net9.0 to net10.0 in radcom-getter.csproj first.
 
 RADCOM_DIR="/path/to/Publications/RSGB RadCom (1968-)"
 dotnet run -c Release -- \
