@@ -97,7 +97,8 @@ This is incremental and safe to run repeatedly. It:
 3. Extracts native page text for new/changed PDFs and updates FTS5 in one
    transaction per PDF.
 4. OCRs newly flagged image-only/low-text pages with `--ocr-tier basic` by
-   default, if `mineru-kit` is available.
+   default, if `mineru-kit` is available. If it isn't found, the native update
+   still succeeds and the pages remain flagged for a later OCR run.
 
 Useful options:
 

@@ -7,6 +7,7 @@ into SQLite/FTS5, and optionally runs the OCR pass for newly flagged pages.
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
 import time
@@ -179,22 +180,30 @@ def main() -> int:
 
     ocr_rc = 0
     if pending and args.ocr_tier != "none":
-        ocr_script = Path(__file__).resolve().parent / "ocr_pages.py"
-        cmd = [
-            sys.executable, str(ocr_script),
-            "--root", str(root), "--db", str(db_path),
-            "--tier", args.ocr_tier,
-            "--workers", str(args.ocr_workers),
-            "--batch-size", str(args.ocr_batch_size),
-        ]
-        if args.ocr_limit_pages:
-            cmd += ["--limit-pages", str(args.ocr_limit_pages)]
-        if args.mineru_kit:
-            cmd += ["--mineru-kit", args.mineru_kit]
-        try:
-            ocr_rc = subprocess.run(cmd).returncode
-        except FileNotFoundError as e:
-            print(f"OCR skipped: {e}", file=sys.stderr)
+        mineru_cmd = args.mineru_kit or "mineru-kit"
+        mineru_found = shutil.which(mineru_cmd) or Path(mineru_cmd).is_file()
+        if not mineru_found:
+            print(
+                f"OCR skipped: {mineru_cmd!r} not found. {pending} pages remain flagged for OCR; "
+                "run ocr_pages.py later with --mineru-kit /path/to/mineru-kit (or use --ocr-tier none).",
+                file=sys.stderr,
+            )
+        else:
+            ocr_script = Path(__file__).resolve().parent / "ocr_pages.py"
+            cmd = [
+                sys.executable, str(ocr_script),
+                "--root", str(root), "--db", str(db_path),
+                "--tier", args.ocr_tier,
+                "--workers", str(args.ocr_workers),
+                "--batch-size", str(args.ocr_batch_size),
+                "--mineru-kit", mineru_cmd,
+            ]
+            if args.ocr_limit_pages:
+                cmd += ["--limit-pages", str(args.ocr_limit_pages)]
+            try:
+                ocr_rc = subprocess.run(cmd).returncode
+            except FileNotFoundError as e:
+                print(f"OCR skipped: {e}", file=sys.stderr)
     elif pending:
         print(f"{pending} pages remain flagged for OCR (--ocr-tier none).", flush=True)
 
