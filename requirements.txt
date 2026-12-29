@@ -1,0 +1,6 @@
+# Core indexing/search
+pymupdf>=2.3
+
+# Optional OCR (install separately; see README):
+#   torch (CUDA build matching your GPU/driver)
+#   mineru[torch]

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+index.sqlite
+index.sqlite-*
+*.sqlite
+*.sqlite-*
+*.pdf
+collections.json
+*.log
+ocr_run_*/
