@@ -79,11 +79,54 @@ Add or remap collections in `collections.json` next to `index.sqlite`. Only
 direct PDF files in each mapped folder are scanned (subfolders such as `old` or
 `Digest` are ignored).
 
+## Fetching new RadCom issues with radcom-getter
+
+This repository only indexes PDFs already in the collection folders. To fetch
+new RSGB RadCom editions, use the companion
+[`radcom-getter`](https://github.com/M0LTE/radcom-getter) tool. It downloads the
+current editions and names them in the archive convention
+`RSGB RadCom YYYY MM.pdf`, which `update_index.py` understands directly.
+
+`radcom-getter` targets .NET 9 (`radcom-getter.csproj`). Install a matching .NET
+SDK, or with a newer SDK (tested with .NET 10) clone it and change
+`<TargetFramework>net9.0</TargetFramework>` to `net10.0` in
+`radcom-getter.csproj`.
+
+Point `--output-dir` at the mounted RadCom folder (or a local staging folder).
+The tool checks for existing output files and skips them, so it only downloads
+missing editions. Omit `--issues` to choose interactively from pending editions,
+or pass the edition names explicitly:
+
+```bash
+git clone https://github.com/M0LTE/radcom-getter.git
+cd radcom-getter
+# If using a newer .NET SDK: change net9.0 to net10.0 in radcom-getter.csproj first.
+
+RADCOM_DIR="/path/to/Publications/RSGB RadCom (1968-)"
+dotnet run -c Release -- \
+  --publication "RSGB RadCom" \
+  --output-dir "$RADCOM_DIR" \
+  --issues "Dec 2026,Jan 2027"
+```
+
+Notes:
+
+- `--issues` takes edition names as displayed by the tool (e.g. `Jan 2027`).
+  Omit it to get an interactive multi-select list of editions not yet present in
+  `--output-dir`.
+- To stage downloads separately, point `--output-dir` at a local folder such as
+  `/tmp/radcom-staging`, then move the new `RSGB RadCom YYYY MM.pdf` files into
+  the archive folder before indexing.
+- `radcom-getter` also supports `--publication "RSGB RadCom Plus"` and
+  `"RSGB RadCom Basics"`.
+- After fetching, run the one-shot index update below so the new issues are
+  searchable and any newly flagged pages are OCR'd.
+
 ## Updating the index (one-shot)
 
-Put new issue PDFs into their collection folders (using whatever method you
-normally use), make sure the share is mounted/accessible as a local directory,
-then run:
+Put new issue PDFs into their collection folders (for RadCom, see the
+`radcom-getter` section above), make sure the share is mounted/accessible as a
+local directory, then run:
 
 ```bash
 cd /path/to/Publications
